@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import math
 import re
 import sys
 from pathlib import Path
@@ -16,8 +15,6 @@ COLORS = COLOR_TOKENS["languages"]
 # Contrast treatments for light language tokens, keyed by the token color (issue #38).
 TREATMENTS = {COLORS[language]: spec for language, spec in COLOR_TOKENS.get("treatments", {}).items()}
 ORGANIZATION = json.loads((ROOT / "tokens/organization.json").read_text(encoding="utf-8"))
-ROLE_CANDIDATES = json.loads((ROOT / "tokens/role-candidates.json").read_text(encoding="utf-8"))["candidates"]
-YELLOW_CANDIDATES = json.loads((ROOT / "tokens/python-yellow-candidates.json").read_text(encoding="utf-8"))
 REGISTRY_DATA = json.loads((ROOT / "registry/repositories.json").read_text(encoding="utf-8"))
 REGISTRY = REGISTRY_DATA["repositories"]
 SURFACES = REGISTRY_DATA["surfaces"]
@@ -92,9 +89,8 @@ def glyph_backing(role: str, glyph: str | None = None) -> str:
     return "\n".join(lines)
 
 
-def cube_faces(role: str, key: str, glyph: str | None = None) -> str:
-    default_mark = glyph is None
-    glyph = KNOCKOUT_MARKS.get(role, GLYPHS[role]) if glyph is None else glyph
+def cube_faces(role: str, key: str) -> str:
+    glyph = KNOCKOUT_MARKS.get(role, GLYPHS[role])
     polygons = cube_polygons()
     clip = f"{key}-cube"
     lines = [f'  <clipPath id="{clip}"><path d="{path_data(cube_outline())}"/></clipPath>']
@@ -102,7 +98,7 @@ def cube_faces(role: str, key: str, glyph: str | None = None) -> str:
     lines.append(f'  <g clip-path="url(#{clip})">\n{glyph_backing(role, glyph)}\n  </g>')
     lines.append(f'  <path d="{path_data(polygons["top"])}" fill="#fff" opacity="0.08"/>')
     lines.append(f'  <path d="{path_data(polygons["left"])}" fill="#000" opacity="0.10"/>')
-    if role in KNOCKOUT_ROLES and default_mark:
+    if role in KNOCKOUT_ROLES:
         # The white mark becomes real alpha transparency (issues #59 and #58): the whole
         # painted cube is masked by the mark, so the background shows through.
         mask = f"{key}-knockout"
@@ -131,7 +127,8 @@ KNOCKOUT_MARKS = {
 # generic six-spoke control dial, not a Kubernetes or other third-party logo.
 GLYPHS = {
     # MCP "3-Way Router" (issue #23): a hub at the cube's center vertex sends one
-    # link into each face. Selected on 2026-10-25 from studies/roles/.
+    # link into each face. Selected on 2026-10-25, see
+    # docs/studies/role-redesign-30.md.
     "mcp": '''  <path d="M 12 12.95 L 12 7.1 M 12 12.95 L 6.7 15.45 M 12 12.95 L 17.3 15.45" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>
   <g fill="#fff"><circle cx="12" cy="12.95" r="1.75"/><circle cx="12" cy="6.9" r="1.45"/><circle cx="6.5" cy="15.55" r="1.45"/><circle cx="17.5" cy="15.55" r="1.45"/></g>''',
     "cookbook": '''  <path d="M 5.6 13.3 Q 8.6 12.8 10.7 14.5 L 10.7 20.0 Q 8.6 18.3 5.6 18.8 Z M 18.4 13.3 Q 15.4 12.8 13.3 14.5 L 13.3 20.0 Q 15.4 18.3 18.4 18.8 Z" fill="#fff"/>
@@ -151,14 +148,10 @@ GLYPHS = {
 }
 
 
-def vertical_stack_legacy() -> str:
-    """Preserve the reviewed #30 floating-stack drawing in historical study assets."""
-    top = path_data(cube_polygons()["top"])
-    layers = (
-        "M 2 10.1 L 12 15.6 L 22 10.1 L 22 12.15 L 12 17.65 L 2 12.15 Z",
-        "M 2 14.3 L 12 19.8 L 22 14.3 L 22 16.35 L 12 21.85 L 2 16.35 Z",
-    )
-    return "\n".join([f'  <path d="{top}" fill="currentColor"/>'] + [f'  <path d="{layer}" fill="currentColor"/>' for layer in layers])
+def top_point(u: float, v: float) -> tuple[float, float]:
+    """A point on the top rhombus: ``u`` runs toward the right corner, ``v`` toward the left."""
+    cx, half, rise, top_y = GEOMETRY["center"][0], GEOMETRY["half_width"], GEOMETRY["roof_rise"], GEOMETRY["top_y"]
+    return (cx + half * (u - v), top_y + 2 * rise - rise * (u + v))
 
 
 def cube_layers(role: str, key: str) -> str:
@@ -238,8 +231,9 @@ def light_treatment(
 
     Used for light language tokens (issue #38); ``None`` leaves that part unchanged.
     ``open_seams`` draws the keyline along each face's outer edges only, so the
-    seams stay open like the organization emblem (issue #50). The #38 studies keep
-    the original closed outline.
+    seams stay open like the organization emblem (issue #50). No token uses a
+    treatment since issue #54, and this code was not adapted to the cut-out marks
+    of issues #57 to #59.
     """
     if any(value is not None and not COLOR_RE.fullmatch(value) for value in (mark, keyline)):
         raise ValueError("invalid treatment color")
@@ -298,180 +292,6 @@ def render_icon(role: str, color: str, key: str, status: str = "pending-symbol")
         f'{shape}\n'
         '</svg>\n'
     )
-
-
-# Role candidates reviewed for issue #30 (Driver vertical stack, ORM lateral
-# stacks) and the MCP "3-Way Router" direction from issue #23. They stay in
-# studies/roles/ as the review record; the selected ones (see
-# tokens/role-candidates.json) share their drawing functions with src/ and dist/.
-TOP_SHADE = '  <path d="{d}" fill="#fff" opacity="0.08"/>'
-LEFT_SHADE = '  <path d="{d}" fill="#000" opacity="0.10"/>'
-
-
-def top_point(u: float, v: float) -> tuple[float, float]:
-    """A point on the top rhombus: ``u`` runs toward the right corner, ``v`` toward the left."""
-    cx, half, rise, top_y = GEOMETRY["center"][0], GEOMETRY["half_width"], GEOMETRY["roof_rise"], GEOMETRY["top_y"]
-    return (cx + half * (u - v), top_y + 2 * rise - rise * (u + v))
-
-
-def right_face_y(x: float, edge: str) -> float:
-    """The y of the right face's top or bottom edge at ``x``."""
-    face = cube_polygons()["right"]
-    (x0, y0), (x1, y1) = (face[0], face[1]) if edge == "top" else (face[3], face[2])
-    return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
-
-
-def shaded(pieces: list[tuple[str, list[tuple[float, float]]]]) -> str:
-    """Flat pieces in the cube color, with the cube's top and left face shading."""
-    lines = [f'  <path d="{path_data(points)}" fill="currentColor"/>' for _, points in pieces]
-    lines += [TOP_SHADE.format(d=path_data(points)) for plane, points in pieces if plane == "top"]
-    lines += [LEFT_SHADE.format(d=path_data(points)) for plane, points in pieces if plane == "left"]
-    return "\n".join(lines)
-
-
-def lateral_slabs() -> str:
-    """Three slabs side by side along the right axis; the front slab keeps the left face."""
-    cx, half, seam = GEOMETRY["center"][0], GEOMETRY["half_width"], GEOMETRY["seam_half_width"]
-    gap = 2 * seam
-    width = (half - 2 * gap) / 3
-    pieces = [("left", cube_polygons()["left"])]
-    for index in range(3):
-        a = index * (width + gap) / half
-        b = a + width / half
-        pieces.append(("top", [top_point(a, 0), top_point(b, 0), top_point(b, 1), top_point(a, 1)]))
-        x0, x1 = max(cx + half * a, cx + seam), cx + half * b
-        pieces.append(("right", [(x0, right_face_y(x0, "top")), (x1, right_face_y(x1, "top")), (x1, right_face_y(x1, "bottom")), (x0, right_face_y(x0, "bottom"))]))
-    return shaded(pieces)
-
-
-def mirrored_rows() -> str:
-    """Two half-stacks split at the center seam, with three facing layers on each side."""
-    cx, half, rise, top_y, seam = (GEOMETRY[key] for key in ("center", "half_width", "roof_rise", "top_y", "seam_half_width"))
-    cx = cx[0]
-    slope = rise / half
-    pieces = [
-        ("top", [(cx - half, top_y + rise), (cx - seam, top_y + seam * slope), (cx - seam, top_y + 2 * rise - seam * slope)]),
-        ("top", [(cx + seam, top_y + seam * slope), (cx + half, top_y + rise), (cx + seam, top_y + 2 * rise - seam * slope)]),
-    ]
-    left, right = cube_polygons()["left"], cube_polygons()["right"]
-    height = left[3][1] - left[0][1]
-    gap = 1.0
-    band = (height - 2 * gap) / 3
-    for index in range(3):
-        d0 = index * (band + gap)
-        d1 = d0 + band
-        pieces.append(("left", [(left[0][0], left[0][1] + d0), (left[1][0], left[1][1] + d0), (left[1][0], left[1][1] + d1), (left[0][0], left[0][1] + d1)]))
-        pieces.append(("right", [(right[0][0], right[0][1] + d0), (right[1][0], right[1][1] + d0), (right[1][0], right[1][1] + d1), (right[0][0], right[0][1] + d1)]))
-    return shaded(pieces)
-
-
-def lateral_plates_legacy() -> str:
-    """Keep the original lateral plates for the #30 review record."""
-    cx, half = GEOMETRY["center"][0], GEOMETRY["half_width"]
-    lines = [f'  <path d="{path_data(cube_polygons()["left"])}" fill="currentColor"/>']
-    for x0, x1 in ((cx + 2.0, cx + 5.0), (cx + 7.0, cx + half)):
-        a, b = (x0 - cx) / half, (x1 - cx) / half
-        points = [top_point(a, 1), top_point(a, 0), (x0, right_face_y(x0, "bottom")), (x1, right_face_y(x1, "bottom")), top_point(b, 0), top_point(b, 1)]
-        lines.append(f'  <path d="{path_data(points)}" fill="currentColor"/>')
-    return "\n".join(lines)
-
-
-ROUTER_HUB = (12.0, 12.95)
-# The selected 3-Way Router rendition is the promoted MCP mark.
-ROUTER_GLYPH = GLYPHS["mcp"]
-
-
-def router_channels(key: str) -> str:
-    """3-Way Router in negative space: the three seams run into a ring around a solid hub."""
-    hx, hy = ROUTER_HUB
-    outer, inner, sides = 2.9, 1.8, 48
-    ring = [(hx + outer * math.cos(2 * math.pi * i / sides), hy + outer * math.sin(2 * math.pi * i / sides)) for i in range(sides)]
-    clip = f"{key}-router"
-    faces = cube_polygons()
-    body = [f'  <path d="{path_data(faces[face])}" fill="currentColor"/>' for face in ("top", "left", "right")]
-    body += [TOP_SHADE.format(d=path_data(faces["top"])), LEFT_SHADE.format(d=path_data(faces["left"]))]
-    return "\n".join(
-        [f'  <clipPath id="{clip}"><path d="M 0 0 H 24 V 24 H 0 Z {path_data(ring)}" clip-rule="evenodd"/></clipPath>',
-         f'  <g clip-path="url(#{clip})">', *body, "  </g>",
-         f'  <circle cx="{number(hx)}" cy="{number(hy)}" r="{number(inner)}" fill="currentColor"/>']
-    )
-
-
-def render_role_candidate(candidate_id: str, language: str) -> str:
-    spec = ROLE_CANDIDATES.get(candidate_id)
-    if spec is None or not KEY_RE.fullmatch(candidate_id) or spec.get("status") != "study":
-        raise ValueError("role candidates must be registered study-only entries")
-    if spec["role"] not in ROLES or language not in spec["languages"] or language not in COLORS:
-        raise ValueError("invalid role candidate role or language")
-    key = f"{candidate_id}-{language}"
-    shapes = {
-        "driver-vertical-stack": vertical_stack_legacy,
-        "orm-lateral-slabs": lateral_slabs,
-        "orm-mirrored-rows": mirrored_rows,
-        "orm-lateral-plates": lateral_plates_legacy,
-        "mcp-router-hub": lambda: cube_faces("mcp", key, ROUTER_GLYPH),
-        "mcp-router-channels": lambda: router_channels(key),
-    }
-    if candidate_id not in shapes:
-        raise ValueError(f"unsupported role candidate: {candidate_id}")
-    shape = shapes[candidate_id]()
-    if spec["selection"] == "selected" and COLORS[language] in TREATMENTS:
-        # A selected candidate keeps drawing exactly its promoted icon (issue #38).
-        treatment = TREATMENTS[COLORS[language]]
-        shape = light_treatment(spec["role"], key, shape, treatment["mark"], treatment["keyline"], treatment["keyline_width"])
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" color="{COLORS[language]}" role="img" aria-labelledby="{key}-title {key}-desc">\n'
-        f'  <title id="{key}-title">CUBRID Lab {spec["role"]} role study — {candidate_id} ({language})</title>\n'
-        f'  <desc id="{key}-desc">{escape(spec["description"])} Study candidate for review; not approved.</desc>\n'
-        f'{shape}\n'
-        '</svg>\n'
-    )
-
-
-def role_candidate_files() -> dict[Path, tuple[str, str]]:
-    return {
-        ROOT / "studies/roles" / f"{candidate_id}-{language}.svg": (candidate_id, language)
-        for candidate_id in sorted(ROLE_CANDIDATES)
-        for language in ROLE_CANDIDATES[candidate_id]["languages"]
-    }
-
-
-# Contrast treatments for the Python Yellow decision (issue #38). Study-only:
-# they render the approved Python icons in the candidate color with a dark or
-# ochre mark and an optional outer keyline, into studies/python-yellow/.
-
-
-def render_yellow_candidate(treatment: str, name: str) -> str:
-    spec = YELLOW_CANDIDATES["treatments"].get(treatment)
-    if spec is None or not KEY_RE.fullmatch(treatment) or spec.get("status") != "study":
-        raise ValueError("yellow candidates must be registered study-only entries")
-    if name not in YELLOW_CANDIDATES["repositories"] or REGISTRY[name]["language"] != "python":
-        raise ValueError("yellow candidates cover the Python repository icons only")
-    inks = {key: ink["value"] for key, ink in YELLOW_CANDIDATES["inks"].items()}
-    color = YELLOW_CANDIDATES["color"]
-    if any(not COLOR_RE.fullmatch(value) for value in [color, *inks.values()]):
-        raise ValueError("invalid yellow candidate color")
-    role, key = REGISTRY[name]["role"], f"{treatment}-{name}"
-    # The Yellow #38 comparison predates cube restoration; keep its study intact.
-    shape = {"driver": vertical_stack_legacy, "orm": lateral_plates_legacy}.get(role, lambda: cube_faces(role, key, GLYPHS[role]))()
-    mark = None if spec["mark"] == "white" else inks[spec["mark"]]
-    keyline = inks[spec["keyline"]] if spec["keyline"] and role in spec["keyline_roles"] else None
-    shape = light_treatment(role, key, shape, mark, keyline, YELLOW_CANDIDATES["keyline_width"])
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" color="{color}" role="img" aria-labelledby="{key}-title {key}-desc">\n'
-        f'  <title id="{key}-title">CUBRID Lab {role} icon color study — {name} ({treatment})</title>\n'
-        f'  <desc id="{key}-desc">{escape(spec["description"])} Study candidate for review; not approved.</desc>\n'
-        f'{shape}\n'
-        '</svg>\n'
-    )
-
-
-def yellow_candidate_files() -> dict[Path, tuple[str, str]]:
-    return {
-        ROOT / "studies/python-yellow" / f"{treatment}-{name}.svg": (treatment, name)
-        for treatment in sorted(YELLOW_CANDIDATES["treatments"])
-        for name in YELLOW_CANDIDATES["repositories"]
-    }
 
 
 def organization_faces(face_colors: dict[str, str] | None = None) -> str:
@@ -619,10 +439,6 @@ def outputs() -> dict[Path, str]:
     for layout in LOCKUP_LAYOUTS:
         for variant in ORGANIZATION["wordmarks"]["variants"]:
             expected[ROOT / lockup_directory / lockup_name(layout, variant)] = render_organization_lockup(layout, variant)
-    for path, (candidate_id, language) in role_candidate_files().items():
-        expected[path] = render_role_candidate(candidate_id, language)
-    for path, (treatment, name) in yellow_candidate_files().items():
-        expected[path] = render_yellow_candidate(treatment, name)
     return expected
 
 
@@ -643,7 +459,6 @@ def owned_outputs() -> set[Path]:
         for variant in ORGANIZATION["wordmarks"]["variants"]:
             name = lockup_name(layout, variant)
             owned |= {ROOT / "dist/organization" / name, ROOT / "studies/organization" / name}
-    owned |= set(role_candidate_files()) | set(yellow_candidate_files())
     return owned
 
 
@@ -657,7 +472,7 @@ def main() -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
     unmanaged = []
-    for directory in (OUT, STUDY_OUT, ROOT / "dist/organization", ROOT / "studies/organization", ROOT / "studies/roles", ROOT / "studies/python-yellow"):
+    for directory in (OUT, STUDY_OUT, ROOT / "dist/organization", ROOT / "studies/organization"):
         for path in sorted(directory.glob("*.svg")):
             if path in expected:
                 continue

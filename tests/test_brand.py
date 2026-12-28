@@ -313,6 +313,9 @@ class BrandTests(unittest.TestCase):
         self.assertEqual(COLORS["go"], "#00ADD8")
         self.assertEqual(COLORS["rust"], "#DEA384")
         self.assertEqual(COLORS["neutral"], "#6B7280")
+        self.assertEqual({REGISTRY[name]["role"] for name in ("pycubrid", "cubrid-client", "cubrid-go", "cubrid-rs")}, {"driver"})
+        self.assertEqual(REGISTRY["sqlalchemy-cubrid"]["role"], "orm")
+        self.assertEqual(REGISTRY["cubrid-mcp-server"]["role"], "mcp")
         self.assertEqual(REGISTRY["drizzle-cubrid"]["language"], "typescript")
         self.assertEqual(REGISTRY["cubrid-benchmark"]["language"], "neutral")
         self.assertEqual(REGISTRY["showcase"]["language"], "neutral")
@@ -328,7 +331,7 @@ class BrandTests(unittest.TestCase):
         shapes = set()
         for role in ROLES:
             with self.subTest(role=role):
-                # Python's contrast treatment (issue #38) is covered in test_python_yellow_candidates.py.
+                # The Python icons are covered in test_python_yellow_candidates.py.
                 python = ElementTree.fromstring(render_icon(role, COLORS["typescript"], "sample"))
                 rust = ElementTree.fromstring(render_icon(role, COLORS["rust"], "sample"))
                 self.assertEqual(python.attrib["color"], COLORS["typescript"])
@@ -377,8 +380,7 @@ class BrandTests(unittest.TestCase):
         generated = outputs()
         self.assertEqual(
             len(generated),
-            len(ROLES) + len(REGISTRY) + len(SURFACES) + 1 + len(LOCKUPS) + len(ORGANIZATION["candidates"])
-            + len(build.role_candidate_files()) + len(build.yellow_candidate_files()),
+            len(ROLES) + len(REGISTRY) + len(SURFACES) + 1 + len(LOCKUPS) + len(ORGANIZATION["candidates"]),
         )
         for path, content in generated.items():
             with self.subTest(path=path.name):
