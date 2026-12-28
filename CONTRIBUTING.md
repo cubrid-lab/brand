@@ -29,6 +29,33 @@ See [AGENTS.md — PR review outcomes](AGENTS.md#pr-review-outcomes-common-decis
 
 This repository also follows the CUBRID Lab [PR review standard](https://github.com/cubrid-lab/.github/blob/main/docs/PR_REVIEW_STANDARD.md): check automated review results and reply to every review comment before merging, get an independent review for library code, public API, CI/publish workflows and release notes, and never approve your own PR. Where another rule in this guide asks for less, the standard applies.
 
+## Studies, review scripts and other temporary files
+
+A design study can need scripts, candidate SVGs, review sheets and tokens that
+no approved asset uses. Run a one-time job locally and commit only its result
+if that is enough. If the files must live here, say in the pull request:
+
+- what they are for, who owns them and the local issue;
+- the event that ends their use, such as a decision on the issue;
+- what stays as evidence: the decision, the reviewed sheets and the source
+  revision.
+
+On that event, record in the local cleanup issue what stays and what goes.
+Before you remove anything, check its callers in `scripts/`, `tests/`,
+`docs/`, `.github/workflows/`, `AGENTS.md` and `PROVENANCE.md`. A removal must not change a
+file in `dist/` or `src/`, and it must not drop a test that protects an
+approved asset. No scheduled audit and no extra CI check is needed.
+
+Example: the review of `scripts/python_yellow_study.py` for issue #69. Issue
+#38 is decided and issue #54 replaced its result, so no approved icon uses the
+four treatments any more.
+
+| Files | Decision |
+| --- | --- |
+| `docs/studies/python-yellow-38.md` and its sheets | Keep. `PROVENANCE.md` cites them as the record of the decision. |
+| `scripts/python_yellow_study.py`, `tokens/python-yellow-candidates.json`, `studies/python-yellow/` | Can go when the maintainer agrees that the sheets are enough evidence. The same change must stop `scripts/build.py` from generating the candidates, and update the path lists in `.github/workflows/ci.yml` and `AGENTS.md`, the file count in `tests/test_brand.py`, and the text in `docs/GEOMETRY.md` and `docs/studies/python-yellow-38.md`. |
+| `tests/test_python_yellow_candidates.py` | Keep the checks of the approved Python icons. Only the checks of the candidates can go with them. |
+
 ## Suggest improvements and credit problem discovery
 
 You are welcome to report a confusing page, missing documentation,
