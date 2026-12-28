@@ -18,7 +18,7 @@ The **organization emblem** is the approved three-color cube. Repository icons b
 |:---:|:---:|:---:|:---:|
 | <img src="dist/icons/pycubrid.svg" width="76" alt="Current pycubrid icon"> | <img src="dist/icons/sqlalchemy-cubrid.svg" width="76" alt="Current SQLAlchemy CUBRID icon"> | <img src="dist/icons/cubrid-mcp-server.svg" width="76" alt="Current CUBRID MCP icon"> | <img src="dist/icons/cubrid-cookbook-python.svg" width="76" alt="Current CUBRID Cookbook icon"> |
 
-**[See every approved repository icon and concept-surface icon](docs/ICON_GALLERY.md)**. The gallery also identifies studies and shows small-size previews. Current published artwork is not necessarily the final design: the Driver/ORM directions are being refined in [#30](https://github.com/cubrid-lab/brand/issues/30), and role-glyph visual improvements are tracked in [#23](https://github.com/cubrid-lab/brand/issues/23).
+**[See every approved repository icon and concept-surface icon](docs/ICON_GALLERY.md)**. The gallery also identifies studies and shows small-size previews. How the current artwork came about, and who carried out each change, is in [PROVENANCE.md](PROVENANCE.md#changes-and-credits).
 
 ## How the brand system works
 
