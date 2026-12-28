@@ -40,8 +40,8 @@ The pull request and commit that carried out each change to a published asset. "
 | Connector Study / 02, the first Driver | [#2](https://github.com/cubrid-lab/brand/pull/2) | `ecf17e4` | @yeongseon | not recorded |
 | Cube-based icon family and organization emblem study | [#5](https://github.com/cubrid-lab/brand/pull/5) | `aa62d38` | @yeongseon | not recorded |
 | Python ORM, MCP and Cookbook icons published | [#7](https://github.com/cubrid-lab/brand/pull/7) | `94e2bf6` | @yeongseon | yes |
-| Operator icon published | commit on `main` | `572addd` | @yeongseon | not recorded |
-| Organization emblem published | commit on `main` | `7c60394` | @yeongseon | not recorded |
+| Operator icon published | [#10](https://github.com/cubrid-lab/brand/pull/10) | `572addd` | @yeongseon | not recorded |
+| Organization emblem published | [#11](https://github.com/cubrid-lab/brand/pull/11) | `7c60394` | @yeongseon | not recorded |
 | TypeScript, Go and Rust ORM icons published | [#12](https://github.com/cubrid-lab/brand/pull/12) | `cc9c7b2` | @yeongseon | not recorded |
 | Seam backing under the role marks | [#27](https://github.com/cubrid-lab/brand/pull/27) | `9dcb65d` | @yeongseon | yes |
 | Cookbook mark redrawn as two filled pages | [#28](https://github.com/cubrid-lab/brand/pull/28) | `244a43a` | @yeongseon | yes |
