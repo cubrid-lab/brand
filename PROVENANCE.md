@@ -31,6 +31,34 @@ This section is the history of approval decisions. The current status of each as
 - Creator rights of the repository icons: confirmed by the maintainer on 2026-10-25 (see [Creator rights](#creator-rights)).
 - Confusing-similarity review, trademark searches, and legal clearance: pending.
 
+## Changes and credits
+
+The pull request and commit that carried out each change to a published asset. "Implemented by" is the author of the pull request. "AI-assisted" means that the commit has a `Co-Authored-By` line for an AI tool. The decisions, with their dates and reviewers, are in the sections of this file; a commit author is not evidence of creator rights, and none of this is a legal or trademark clearance.
+
+| Change | Pull request | Commit | Implemented by | AI-assisted |
+| --- | --- | --- | --- | --- |
+| Connector Study / 02, the first Driver | [#2](https://github.com/cubrid-lab/brand/pull/2) | `ecf17e4` | @yeongseon | not recorded |
+| Cube-based icon family and organization emblem study | [#5](https://github.com/cubrid-lab/brand/pull/5) | `aa62d38` | @yeongseon | not recorded |
+| Python ORM, MCP and Cookbook icons published | [#7](https://github.com/cubrid-lab/brand/pull/7) | `94e2bf6` | @yeongseon | yes |
+| Operator icon published | commit on `main` | `572addd` | @yeongseon | not recorded |
+| Organization emblem published | commit on `main` | `7c60394` | @yeongseon | not recorded |
+| TypeScript, Go and Rust ORM icons published | [#12](https://github.com/cubrid-lab/brand/pull/12) | `cc9c7b2` | @yeongseon | not recorded |
+| Seam backing under the role marks | [#27](https://github.com/cubrid-lab/brand/pull/27) | `9dcb65d` | @yeongseon | yes |
+| Cookbook mark redrawn as two filled pages | [#28](https://github.com/cubrid-lab/brand/pull/28) | `244a43a` | @yeongseon | yes |
+| Benchmark, Showcase, Docs and Community icons published | [#29](https://github.com/cubrid-lab/brand/pull/29) | `2de5d23` | @yeongseon | yes |
+| Docs and Showcase marks enlarged | [#34](https://github.com/cubrid-lab/brand/pull/34) | `bfb1871` | @yeongseon | yes |
+| Wordmark lockups published | [#35](https://github.com/cubrid-lab/brand/pull/35) | `30f8507` | @yeongseon | yes |
+| Driver, ORM and MCP role redesign | [#37](https://github.com/cubrid-lab/brand/pull/37) | `0e0391a` | @yeongseon | yes |
+| Python Yellow with an ochre keyline | [#40](https://github.com/cubrid-lab/brand/pull/40) | `8aa81b7` | @yeongseon | yes |
+| Cube silhouette for Driver and ORM | [#45](https://github.com/cubrid-lab/brand/pull/45) | `38b4646` | @yeongseon | not recorded |
+| Python Yellow keyline follows the emblem | [#51](https://github.com/cubrid-lab/brand/pull/51) | `538bad3` | @yeongseon | yes |
+| White marks on Python Yellow | [#55](https://github.com/cubrid-lab/brand/pull/55) | `3a385be` | @yeongseon | yes |
+| Transparent Operator dial | [#60](https://github.com/cubrid-lab/brand/pull/60) | `c5df8c1` | @yeongseon | yes |
+| Transparent MCP router | [#62](https://github.com/cubrid-lab/brand/pull/62) | `1a3837e` | @yeongseon | yes |
+| Transparent Driver, ORM and Cookbook details | [#63](https://github.com/cubrid-lab/brand/pull/63) | `e55990a` | @yeongseon | yes |
+
+**Cookbook mark:** pull request #28 replaced the approved open-book outline with two filled pages. The [review comment](https://github.com/cubrid-lab/brand/pull/28#issuecomment-6397327621) took the maintainer's request to merge the open brand pull requests on 2026-10-25 as the design approval. On 2026-10-27 the maintainer reviewed the mark itself and chose it without the text line ([issue #57](#driver-orm-and-cookbook-use-transparent-cutouts-issue-57)); that is the current icon.
+
 ## Creator rights
 
 On 2026-10-25 the maintainer (@yeongseon) confirmed, for [issue #19](https://github.com/cubrid-lab/brand/issues/19), that the AI-assisted reconstruction of the repository icons is the maintainer's original work. The confirmation covers the role geometry in `src/` and the generated repository and concept-surface icons in `dist/icons/`, built from the maintainer-supplied infographic as described above. It does not cover the organization emblem or wordmark lockups (issue #3), and it is not a confusing-similarity review, trademark search, or legal clearance; those remain pending.
