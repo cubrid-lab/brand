@@ -1,11 +1,11 @@
 import io
 import unittest
+from importlib.util import find_spec
 from contextlib import redirect_stderr
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from PIL import Image
 from scripts import render_previews as previews
 
 
@@ -27,9 +27,19 @@ class PreviewTests(unittest.TestCase):
         self.assertIn("No SVG icons", err.getvalue())
         self.assertFalse(self.output.exists())
 
-    def test_added_removed_and_shared_icons(self):
+    def create_icons(self):
         for folder, name in [(self.before, "b"), (self.after, "a"), (self.before, "c"), (self.after, "c")]:
             (folder / f"{name}.svg").touch()
+
+    def test_names_include_added_removed_and_shared_icons(self):
+        self.create_icons()
+        self.assertEqual(previews.icon_names(self.before, self.after), ["a.svg", "b.svg", "c.svg"])
+
+    @unittest.skipUnless(find_spec("PIL"), "Pillow is optional for preview rendering")
+    def test_added_removed_and_shared_icons(self):
+        from PIL import Image
+
+        self.create_icons()
         with patch.object(previews, "rasterize", side_effect=lambda path, size: Image.new("RGBA", (size, size), "red")) as raster:
             self.assertEqual(previews.main(self.before, self.after, self.output), 0)
         self.assertEqual([call.args[0].name for call in raster.call_args_list[::12]], ["a.svg", "b.svg", "c.svg", "c.svg"])
