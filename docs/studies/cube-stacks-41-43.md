@@ -4,7 +4,7 @@ Maintainer design direction: 2026-10-25. Issues [#41](https://github.com/cubrid-
 
 **The cube stays.** Both roles now share the three-face, 24×24 isometric cube already used by MCP and the organization emblem. Each has two equally spaced interior grooves defining three parts. The sole role difference is the axis: top-to-bottom for Driver, side-to-side for ORM.
 
-The earlier detached Driver/ORM shapes were selected during [#30](role-redesign-30.md) but did not read clearly as a cube. They are preserved in `studies/roles/`, and the 2026 Python Yellow candidates remain preserved in `studies/python-yellow/`.
+The earlier detached Driver/ORM shapes were selected during [#30](role-redesign-30.md) but did not read clearly as a cube. Their SVGs, and those of the 2026 Python Yellow candidates, were removed for [issue #69](https://github.com/cubrid-lab/brand/issues/69). The review sheets stay, and the SVGs are in the history: [`studies/roles/`](https://github.com/cubrid-lab/brand/tree/acc2c5cf9cf0575c4207c9e59bfcaf2449160de1/studies/roles), [`studies/python-yellow/`](https://github.com/cubrid-lab/brand/tree/acc2c5cf9cf0575c4207c9e59bfcaf2449160de1/studies/python-yellow).
 
 ## Current proposal — compare side by side
 

@@ -47,14 +47,14 @@ file in `dist/` or `src/`, and it must not drop a test that protects an
 approved asset. No scheduled audit and no extra CI check is needed.
 
 Example: the review of `scripts/python_yellow_study.py` for issue #69. Issue
-#38 is decided and issue #54 replaced its result, so no approved icon uses the
+#38 was decided and issue #54 replaced its result, so no approved icon used the
 four treatments any more.
 
 | Files | Decision |
 | --- | --- |
-| `docs/studies/python-yellow-38.md` and its sheets | Keep. `PROVENANCE.md` cites them as the record of the decision. |
-| `scripts/python_yellow_study.py`, `tokens/python-yellow-candidates.json`, `studies/python-yellow/` | Can go when the maintainer agrees that the sheets are enough evidence. The same change must stop `scripts/build.py` from generating the candidates, and update the path lists in `.github/workflows/ci.yml` and `AGENTS.md`, the file count in `tests/test_brand.py`, and the text in `docs/GEOMETRY.md` and `docs/studies/python-yellow-38.md`. |
-| `tests/test_python_yellow_candidates.py` | Keep the checks of the approved Python icons. Only the checks of the candidates can go with them. |
+| `docs/studies/python-yellow-38.md` and its sheets | Kept. `PROVENANCE.md` cites them as the record of the decision. |
+| `scripts/python_yellow_study.py`, `tokens/python-yellow-candidates.json`, `studies/python-yellow/` | Removed, because the sheets and the pinned revisions are enough evidence. The same change stopped `scripts/build.py` from generating the candidates, and updated the path lists in `.github/workflows/ci.yml`, `AGENTS.md` and `README.md`, the file count in `tests/test_brand.py`, and the text in `docs/GEOMETRY.md` and `docs/studies/python-yellow-38.md`. |
+| `tests/test_python_yellow_candidates.py` | Kept the checks of the approved Python icons. Only the checks of the candidates went with them. |
 
 ## Suggest improvements and credit problem discovery
 
