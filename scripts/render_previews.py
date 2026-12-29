@@ -33,7 +33,10 @@ def rasterize(svg: Path, size: int) -> Image.Image:
 
 
 def main(before: Path, after: Path, out: Path) -> int:
-    names = sorted(p.name for p in after.glob("*.svg"))
+    names = sorted({p.name for folder in (before, after) for p in folder.glob("*.svg") if p.is_file()})
+    if not names:
+        print(f"No SVG icons found in {before} or {after}", file=sys.stderr)
+        return 1
     strip = sum(SIZES) + GAP * (len(SIZES) + 1)
     groups = [(label, folder, bg_name, bg) for label, folder in (("before", before), ("after", after)) for bg_name, bg in BACKGROUNDS]
     width = LABEL_WIDTH + strip * len(groups)
@@ -51,7 +54,7 @@ def main(before: Path, after: Path, out: Path) -> int:
             x = left + GAP
             for size in SIZES:
                 svg = folder / name
-                if svg.exists():
+                if svg.is_file():
                     icon = rasterize(svg, size)
                     sheet.paste(icon, (x, top + row - GAP - size), icon)
                 x += size + GAP
