@@ -16,7 +16,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from PIL import Image
 
 SIZES = (16, 24, 32, 48, 64, 128)
 BACKGROUNDS = (("light", (255, 255, 255)), ("dark", (13, 17, 23)))
@@ -26,14 +29,25 @@ HEADER = 28
 
 
 def rasterize(svg: Path, size: int) -> Image.Image:
+    from PIL import Image
+
     png = subprocess.run(
         ["rsvg-convert", "-w", str(size), "-h", str(size), str(svg)], check=True, capture_output=True
     ).stdout
     return Image.open(io.BytesIO(png)).convert("RGBA")
 
 
+def icon_names(before: Path, after: Path) -> list[str]:
+    return sorted({p.name for folder in (before, after) for p in folder.glob("*.svg") if p.is_file()})
+
+
 def main(before: Path, after: Path, out: Path) -> int:
-    names = sorted(p.name for p in after.glob("*.svg"))
+    names = icon_names(before, after)
+    if not names:
+        print(f"No SVG icons found in {before} or {after}", file=sys.stderr)
+        return 1
+    from PIL import Image, ImageDraw
+
     strip = sum(SIZES) + GAP * (len(SIZES) + 1)
     groups = [(label, folder, bg_name, bg) for label, folder in (("before", before), ("after", after)) for bg_name, bg in BACKGROUNDS]
     width = LABEL_WIDTH + strip * len(groups)
@@ -51,7 +65,7 @@ def main(before: Path, after: Path, out: Path) -> int:
             x = left + GAP
             for size in SIZES:
                 svg = folder / name
-                if svg.exists():
+                if svg.is_file():
                     icon = rasterize(svg, size)
                     sheet.paste(icon, (x, top + row - GAP - size), icon)
                 x += size + GAP
