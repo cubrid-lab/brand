@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import io
 import math
+import re
 import subprocess
 import sys
 import unittest
@@ -280,6 +281,27 @@ class BrandTests(unittest.TestCase):
                     self.assertGreaterEqual(contrast(colors[part], colors["background"]), WORDMARK_TEXT_CONTRAST)
         # The reason for the dark variant: the light text nearly vanishes on a dark background.
         self.assertLess(contrast(variants["light"]["title"], variants["dark"]["background"]), 1.5)
+
+    def test_wordmark_contrast_table_matches_tokens(self):
+        page = ROOT / "docs" / "studies" / "wordmark-lockups.md"
+        lines = page.read_text(encoding="utf-8").splitlines()
+        start = next(i for i, line in enumerate(lines) if line.startswith("| Variant | Text | Color |"))
+        header = [c.strip() for c in lines[start].strip("|").split("|")]
+        backgrounds = [re.search(r"#[0-9A-Fa-f]{6}", c).group(0) for c in header[3:5]]
+        self.assertEqual(backgrounds, ["#FFFFFF", "#0D1117"])
+        variants = ORGANIZATION["wordmarks"]["variants"]
+        rows = 0
+        for line in lines[start + 2 :]:
+            if not line.startswith("|"):
+                break
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            variant, part, color = cells[0], cells[1], cells[2].strip("`")
+            rows += 1
+            with self.subTest(variant=variant, part=part, file=str(page.relative_to(ROOT))):
+                self.assertEqual(color.lower(), variants[variant][part].lower())
+                for bg, shown in zip(backgrounds, cells[3:5]):
+                    self.assertEqual(round(float(shown), 2), round(contrast(color, bg), 2))
+        self.assertEqual(rows, 4)
 
     def test_selected_geometry(self):
         self.assertEqual(GEOMETRY["design_id"], "repository-icon-cube-01")
