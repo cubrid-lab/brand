@@ -4,7 +4,7 @@ Date: 2026-10-25, against `main` at [`2de5d23`](https://github.com/cubrid-lab/br
 
 This study measures how the approved role icons and the organization mark hold up at 16, 24, 32, 48 and 64 px on a light (`#FFFFFF`) and a dark (`#0D1117`) page. It is design guidance. It is not an accessibility audit or a claim of WCAG conformance: WCAG 1.4.11 exempts logotypes, and its 3:1 non-text threshold is used here only as a yardstick.
 
-The measurements and review sheets below describe `main` at `2de5d23`, before any change. The Python rows use Python Blue `#3776AB`, the token at that time; since issue #38 Python uses Python Yellow with dark marks (see [`python-yellow-38.md`](python-yellow-38.md)). Since then, the Driver, ORM and MCP marks have been redrawn ([issue #30](https://github.com/cubrid-lab/brand/issues/30), [`role-redesign-30.md`](role-redesign-30.md)). The Driver no longer has a white mark, so Rust no longer falls below 3:1 for any white mark. The Driver and MCP rows below describe the earlier marks. The proposals were rendered from an in-memory copy of the generator for review.
+The measurements and review sheets below describe `main` at `2de5d23`, before any change. The Python rows use Python Blue `#3776AB`, the token at that time; since issue #38 Python uses Python Yellow; since issue #54 it draws the same white marks on a bare cube as every other language (see [`python-yellow-38.md`](python-yellow-38.md)). Since then, the Driver, ORM and MCP marks have been redrawn ([issue #30](https://github.com/cubrid-lab/brand/issues/30), [`role-redesign-30.md`](role-redesign-30.md)). The Driver no longer has a white mark, so Rust no longer falls below 3:1 for any white mark. The Driver and MCP rows below describe the earlier marks. The proposals were rendered from an in-memory copy of the generator for review.
 
 ## Decision (2026-10-25)
 
@@ -153,6 +153,6 @@ Scale each mark about its own bounding-box center: Docs by 1.25, Showcase by 1.3
 
 `tests/test_legibility.py` (no extra dependencies, part of `python -m unittest discover -s tests`):
 
-- Computes the white-mark contrast on each face shade parsed from the generated SVG for every repository and surface icon with a white mark, and fails if the set of tokens below 3:1 differs from the reviewed set `{go, rust}`. A self-test shows a JavaScript Driver would be flagged and a JavaScript ORM would not.
+- Computes the white-mark contrast on each face shade parsed from the generated SVG for every repository and surface icon with a white mark, and fails if the set of tokens below 3:1 differs from the reviewed set `{go, rust, python}`. Self-tests show that both a JavaScript Driver and a JavaScript ORM would be flagged.
 - Fails if any white stroke or white dot in a role mark is thinner than 1 viewBox unit (1 px at 24 px), with fill, stroke and stroke width inherited from enclosing groups (the MCP and Community dots inherit their white fill). Self-tests show a 0.6-unit stroke and 0.8-unit dots are flagged, directly set or inherited. Filled shapes such as the Docs bars are not measured by this check; the table above covers them.
 - Checks the approved P2 sizes: the Docs bars and the gaps between them are 1.25 times their former perpendicular widths (about 1.41 and 1.2 units, so at least 1 px at 24 px), and the Showcase triangle is 1.3 times its former 3.8 × 4.6 units.
