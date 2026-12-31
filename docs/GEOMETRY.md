@@ -11,7 +11,7 @@ Let `c = 12`, `h = 10`, `r = 10 / √3` (stored as `5.773502692`), and `t = 1`. 
 3. `(c, t + 2r)`
 4. `(c - h, t + r)`
 
-Its internal corners are 60° and 120°. The left and right face vertices are computed from the inset center seam and face-height parameters in the token file. Their gap leaves visible negative space around the top and center seams. Each role uses the same cube grammar. Most roles keep the three cube faces with a distinct white geometric mark. The Driver and ORM now keep the same three cube faces and use two inset grooves to indicate three equal layers, turned in different directions. Their earlier detached-layer constructions remain in the historical [#30 review](studies/role-redesign-30.md). See [Restored cube layers](#restored-cube-layers-issues-41-and-43).
+Its internal corners are 60° and 120°. The left and right face vertices are computed from the inset center seam and face-height parameters in the token file. Their gap leaves visible negative space around the top and center seams. Each role uses the same cube grammar. Most roles keep the three cube faces with a distinct white geometric mark. The Driver and ORM now keep the same three cube faces and use two inset grooves to indicate three equal layers, turned in different directions. Their earlier detached-layer constructions remain in the historical [#30 review](studies/role-redesign-30.md). See [Restored cube layers](#restored-cube-layers-with-transparent-gaps-issues-41-43-and-57).
 
 ### Seam backing (issue #23)
 
@@ -50,7 +50,9 @@ The candidates that were reviewed, including the unselected ones, are on the she
 
 ## Color and identity
 
-One role keeps the same geometry across languages. The root SVG color is taken only from [`tokens/colors.json`](../tokens/colors.json). Mixed-language repositories and non-repository surfaces use the Neutral token. ### Light-token treatment (issue #38, retired by issue #54)
+One role keeps the same geometry across languages. The root SVG color is taken only from [`tokens/colors.json`](../tokens/colors.json). Mixed-language repositories and non-repository surfaces use the Neutral token.
+
+### Light-token treatment (issue #38, retired by issue #54)
 
 **Retired on 2026-10-27.** The maintainer chose one treatment for every language ([issue #54](https://github.com/cubrid-lab/brand/issues/54)): `tokens/colors.json` has no `treatments` entry, so Python Yellow icons draw white marks on a bare cube, and only their color differs from the other languages. `light_treatment()` in `scripts/build.py` runs only for a token with a `treatments` entry, so no icon uses it now. It was not adapted to the cut-out marks of issues #57 to #59: check it before a new entry is added. The section below records the treatment as it was applied from 2026-10-25 to 2026-10-27.
 

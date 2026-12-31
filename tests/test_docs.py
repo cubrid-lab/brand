@@ -36,6 +36,27 @@ class DocumentationConsistencyTests(unittest.TestCase):
                 with self.subTest(file=str(path.relative_to(ROOT)), link=target):
                     self.assertTrue((path.parent / target).exists())
 
+    def test_relative_link_anchors_match_headings(self):
+        heading = re.compile(r"^#{1,6}\s+(.+?)\s*$", re.MULTILINE)
+
+        def slug(text: str) -> str:
+            text = re.sub(r"[`*_]", "", text.lower())
+            text = re.sub(r"[^a-z0-9 -]", "", text)
+            return re.sub(r" +", "-", text.strip())
+
+        for path in markdown_files():
+            anchors = {slug(m.group(1)) for m in heading.finditer(prose(path))}
+            for match in LINK.finditer(prose(path)):
+                raw = match.group(1) or match.group(2)
+                target, sep, fragment = raw.partition("#")
+                if not sep or not target or re.match(r"[a-z][a-z0-9+.-]*:", target):
+                    continue
+                with self.subTest(file=str(path.relative_to(ROOT)), link=raw):
+                    dest = (path.parent / target).resolve()
+                    self.assertTrue(dest.is_file())
+                    dest_anchors = {slug(m.group(1)) for m in heading.finditer(prose(dest))}
+                    self.assertIn(fragment.lower(), dest_anchors)
+
     def test_icon_paths_in_docs_match_registry_status(self):
         # Guides link to the registry for status; any icon path they do name
         # must agree with it (dist/ for approved, studies/ for pending).
