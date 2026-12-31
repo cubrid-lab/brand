@@ -139,7 +139,7 @@ class BrandTests(unittest.TestCase):
                 self.assertEqual(build.main(), 0)
                 unmanaged = [
                     root / directory / "unrelated.svg"
-                    for directory in ("dist/icons", "studies/icons", "dist/organization", "studies/organization")
+                    for directory in ("src", "dist/icons", "studies/icons", "dist/organization", "studies/organization")
                 ]
                 for path in unmanaged:
                     # No entry is pending-symbol, so the build may not create studies/icons/.
