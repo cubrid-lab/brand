@@ -11,7 +11,7 @@ Let `c = 12`, `h = 10`, `r = 10 / √3` (stored as `5.773502692`), and `t = 1`. 
 3. `(c, t + 2r)`
 4. `(c - h, t + r)`
 
-Its internal corners are 60° and 120°. The left and right face vertices are computed from the inset center seam and face-height parameters in the token file. Their gap leaves visible negative space around the top and center seams. Each role uses the same cube grammar. Most roles keep the three cube faces with a distinct white geometric mark. The Driver and ORM now keep the same three cube faces and use two inset grooves to indicate three equal layers, turned in different directions. Their earlier detached-layer constructions remain in the historical [#30 review](studies/role-redesign-30.md). See [Restored cube layers](#restored-cube-layers-issues-41-and-43).
+Its internal corners are 60° and 120°. The left and right face vertices are computed from the inset center seam and face-height parameters in the token file. Their gap leaves visible negative space around the top and center seams. Each role uses the same cube grammar. Most roles keep the three cube faces with a distinct white geometric mark. The Driver and ORM now keep the same three cube faces and use two transparent gaps running out to the face boundary to indicate three equal layers, turned in different directions. Their earlier detached-layer constructions remain in the historical [#30 review](studies/role-redesign-30.md). See [Restored cube layers](#restored-cube-layers-issues-41-and-43).
 
 ### Seam backing (issue #23)
 
@@ -21,7 +21,7 @@ The role marks are original vector primitives: Driver vertical stack, ORM latera
 
 ### Operator transparent dial (issue #59)
 
-The Operator dial keeps its approved shape, but it sits 0.55 units higher (hub at `(12, 13.15)`), so its lower vertical spoke lies on the center seam, runs straight out through the cube's flat bottom edge with no rounded end, and its two upper diagonal spokes run out along the top-to-side seams to the cube's outer corners, so each spoke and its seam form one continuous line. Its rim, hub and spokes are real alpha transparency instead of white strokes. The generator draws the cube (faces, seam backing and face shading) inside one `<mask>` whose cutout is the same dial paths in black on a white rectangle, so the page behind the icon shows through. Nothing is painted white or in a background color. The seam backing still surrounds the dial, so the cut-out lines keep the same clearance from the seams. `KNOCKOUT_ROLES` in `scripts/build.py` lists the roles that use this treatment; `tests/test_cube_layers.py` renders the icon and checks the alpha.
+The Operator dial keeps its approved shape, but it sits 0.55 units higher (hub at `(12, 13.15)`), so its lower vertical spoke lies on the center seam, runs straight out through the cube's flat bottom edge with no rounded end, and its two upper diagonal spokes run out along the top-to-side seams to the cube's outer corners, so each spoke and its seam form one continuous line. Its rim, hub and spokes are real alpha transparency instead of white strokes. The generator draws the cube (faces, seam backing and face shading) inside one `<mask>` whose cutout is the same dial paths in black on a white rectangle, so the page behind the icon shows through. Nothing is painted white or in a background color. The seam backing still surrounds the dial, so the cut-out lines keep the same clearance from the seams. `KNOCKOUT_ROLES` in `scripts/build.py` lists the roles that use this treatment; `tests/test_cube_layers.py` checks that the SVG uses a black mask cutout and that no white dial strokes remain.
 
 ### Layered Driver and ORM (issue #30)
 
@@ -44,7 +44,7 @@ Review the [Driver/ORM comparison](studies/cube-stacks-41-43.md).
 
 ### MCP three-way router (issue #23, transparent since issue #58)
 
-The MCP mark is a hub at the cube's center vertex, a white circle of radius 1.75 at `(12, 12.95)`. From the hub, one 1.3-unit link runs into each face to a port of radius 1.45: top `(12, 6.9)`, left `(6.5, 15.55)` and right `(17.5, 15.55)`. The hub covers the point where the three seams meet, and the seam backing bridges it. Each link stays on its own face. It replaced the earlier four-node diamond network.
+The MCP mark is a hub at the cube's center vertex, a cut-out circle of radius 1.75 at `(12, 12.95)`; it is a hole, not a white circle. From the hub, one 1.3-unit cut-out link runs into each face to a port of radius 1.45: top `(12, 6.9)`, left `(6.5, 15.55)` and right `(17.5, 15.55)`. The hub, links and ports are cut out of the cube with a `<mask>` (`KNOCKOUT_ROLES`), so the page behind shows through; the seam backing surrounds them. Each link stays on its own face. It replaced the earlier four-node diamond network.
 
 The candidates that were reviewed, including the unselected ones, are on the sheets of [the role redesign study](studies/role-redesign-30.md), which also links to their SVGs.
 
@@ -52,7 +52,7 @@ The candidates that were reviewed, including the unselected ones, are on the she
 
 One role keeps the same geometry across languages. The root SVG color is taken only from [`tokens/colors.json`](../tokens/colors.json). Mixed-language repositories and non-repository surfaces use the Neutral token. ### Light-token treatment (issue #38, retired by issue #54)
 
-**Retired on 2026-10-27.** The maintainer chose one treatment for every language ([issue #54](https://github.com/cubrid-lab/brand/issues/54)): `tokens/colors.json` has no `treatments` entry, so Python Yellow icons draw white marks on a bare cube, and only their color differs from the other languages. `light_treatment()` in `scripts/build.py` runs only for a token with a `treatments` entry, so no icon uses it now. It was not adapted to the cut-out marks of issues #57 to #59: check it before a new entry is added. The section below records the treatment as it was applied from 2026-10-25 to 2026-10-27.
+**Retired on 2026-10-27.** The maintainer chose one treatment for every language ([issue #54](https://github.com/cubrid-lab/brand/issues/54)): `tokens/colors.json` has no `treatments` entry, so Python Yellow icons draw white marks on a bare cube, and only their color differs from the other languages. `light_treatment()` in `scripts/build.py` runs only for a token with a `treatments` entry, so no icon uses it now. Since issues #57 to #59 the details of the Driver, ORM, MCP, Cookbook and Operator icons are holes, so there is no mark to recolor: the build stops with an error if an entry sets a `mark` color for one of these roles. The section below records the treatment as it was applied from 2026-10-25 to 2026-10-27.
 
 Python Yellow `#FFD43B` is too light for white marks (1.39:1 on its faces) or a bare silhouette on white (1.43:1). [`tokens/colors.json`](../tokens/colors.json) therefore gives the Python token a `treatments` entry, which `light_treatment()` in `scripts/build.py` applies to every icon in that color:
 

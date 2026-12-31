@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import io
 import math
+import shutil
 import subprocess
 import sys
 import unittest
@@ -138,7 +139,7 @@ class BrandTests(unittest.TestCase):
                 self.assertEqual(build.main(), 0)
                 unmanaged = [
                     root / directory / "unrelated.svg"
-                    for directory in ("dist/icons", "studies/icons", "dist/organization", "studies/organization")
+                    for directory in ("src", "dist/icons", "studies/icons", "dist/organization", "studies/organization")
                 ]
                 for path in unmanaged:
                     # No entry is pending-symbol, so the build may not create studies/icons/.
@@ -306,6 +307,26 @@ class BrandTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest)
 
+    def test_duplicate_registry_keys_fail_before_writing_icons(self):
+        cases = {
+            "pycubrid": '{"pycubrid": {}, "pycubrid": {"role": "mcp", "language": "go", "status": "approved"}}',
+            "role": '{"pycubrid": {"role": "driver", "role": "mcp", "language": "go", "status": "approved"}}',
+        }
+        for key, entries in cases.items():
+            with self.subTest(key=key), TemporaryDirectory() as folder:
+                root = Path(folder)
+                shutil.copytree(ROOT / "tokens", root / "tokens")
+                (root / "scripts").mkdir()
+                script = shutil.copy(build.__file__, root / "scripts")
+                (root / "registry").mkdir()
+                (root / "registry/repositories.json").write_text(
+                    '{"repositories": ' + entries + ', "surfaces": {}}', encoding="utf-8"
+                )
+                result = subprocess.run([sys.executable, script], cwd=root, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"duplicate registry key {key!r}", result.stderr)
+                self.assertEqual(list(root.rglob("*.svg")), [])
+
     def test_color_tokens_and_mappings(self):
         self.assertEqual(COLORS["python"], "#FFD43B")
         self.assertEqual(COLORS["typescript"], "#3178C6")
@@ -348,13 +369,11 @@ class BrandTests(unittest.TestCase):
         driver_svg = ElementTree.fromstring(generated[ROOT / "src/driver.svg"])
         orm_svg = ElementTree.fromstring(generated[ROOT / "src/orm.svg"])
         driver_paths = {p.attrib["d"] for p in driver_svg.findall(".//" + SVG + "path")}
-        role_grooves = {
-            node.attrib["d"]
-            for svg in (driver_svg, orm_svg)
-            for group in svg.iter(SVG + "g")
-            if group.get("data-layer-grooves") is not None
-            for node in group.findall(SVG + "path")
-        }
+        # The layer gaps are cut out of the cube by the paths inside each icon's <mask>.
+        role_cuts = {}
+        for role, svg in (("driver", driver_svg), ("orm", orm_svg)):
+            role_cuts[role] = {node.attrib["d"] for mask in svg.iter(SVG + "mask") for node in mask.iter(SVG + "path")}
+            self.assertTrue(role_cuts[role], f"no layer gaps found in the {role} icon")
         candidate_signatures = set()
         for path in (
             ROOT / "dist/organization/mark.svg",
@@ -369,8 +388,8 @@ class BrandTests(unittest.TestCase):
                 self.assertIsNone(svg.find(".//" + SVG + "circle"))
                 paths = [p.attrib["d"] for p in svg.findall(".//" + SVG + "path")]
                 # Organization and repository icons intentionally share cube faces,
-                # but the role-specific division grooves belong only to role icons.
-                self.assertFalse(set(paths) & role_grooves)
+                # but the role-specific layer gaps belong only to role icons.
+                self.assertFalse(set(paths) & (role_cuts["driver"] | role_cuts["orm"]))
                 self.assertNotIn("M 12.6 18.1 L 15.7 16.15 L 17.45 16.15", driver_paths & set(paths))
                 fills = tuple(p.attrib["fill"] for p in svg.findall(".//" + SVG + "path"))
                 candidate_signatures.add((tuple(paths), fills))

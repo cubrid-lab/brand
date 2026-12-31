@@ -16,6 +16,7 @@ writes to ``OUT_DIR``:
   so each device pixel can be inspected.
 - ``proposal-before-after.png``: the icons the study proposes to adjust, before
   and after the proposed treatment (see ``docs/studies/small-size-legibility.md``).
+  It is not written when no icon with a white mark needs an adjustment.
   The proposal is rendered from an in-memory copy of the generator; no
   generated asset changes.
 """
@@ -26,12 +27,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts import build
-from scripts.render_previews import BACKGROUNDS, main as before_after, rasterize
+from scripts.render_previews import BACKGROUNDS, main as before_after, pillow, rasterize
 
 SIZES = (16, 24, 32, 48, 64)
 ZOOM = 6
@@ -41,6 +40,8 @@ HEADER = 28
 # The face shading drawn by build.cube_faces(): (overlay color, opacity) per face.
 SHADES = {"top": ((255, 255, 255), 0.08), "left": ((0, 0, 0), 0.10), "right": (None, 0.0)}
 THRESHOLD = 3.0
+# Icons without a white mark: layer gaps (Driver, ORM) or a mark cut out of the cube.
+NO_WHITE_MARK = {"driver", "orm"} | build.KNOCKOUT_ROLES
 # Proposed glyph enlargements about the mark's own bounding-box center. The
 # enlargement of the Showcase (x1.3) and Docs (x1.25) marks was approved and
 # applied to scripts/build.py on 2026-10-25, so it is no longer a proposal and
@@ -99,7 +100,7 @@ def contrast_table() -> str:
     white = (255, 255, 255)
     used: dict[str, list[str]] = {}
     for name, meta in sorted({**build.REGISTRY, **build.SURFACES}.items()):
-        used.setdefault(meta["language"], []).append(f"`{name}`" + (" (no white mark)" if meta["role"] in {"driver", "orm"} else ""))
+        used.setdefault(meta["language"], []).append(f"`{name}`" + (" (no white mark)" if meta["role"] in NO_WHITE_MARK else ""))
     lines = [
         "| Token | Color | White on top face | White on left face | White on right face | Keyline proposal | Used by |",
         "| --- | --- | --- | --- | --- | --- | --- |",
@@ -135,6 +136,7 @@ def contrast_table() -> str:
 
 
 def sheet(svgs: list[Path], sizes: tuple[int, ...], zoom: int, out: Path) -> None:
+    Image, ImageDraw = pillow()
     strip = sum(size * zoom for size in sizes) + GAP * (len(sizes) + 1)
     width = LABEL_WIDTH + strip * len(BACKGROUNDS)
     row = max(sizes) * zoom + 2 * GAP
@@ -186,7 +188,7 @@ def proposed_icon(name: str) -> str:
     finally:
         build.GLYPHS = original
     keyline = keyline_color(color)
-    if keyline and meta["role"] not in {"driver", "orm"}:
+    if keyline and meta["role"] not in NO_WHITE_MARK:
         start = svg.index("<g clip-path")
         end = svg.index("</g>", start)
         svg = svg[:start] + svg[start:end].replace("currentColor", keyline) + svg[end:]
@@ -196,7 +198,7 @@ def proposed_icon(name: str) -> str:
 def proposal_targets() -> list[str]:
     names = []
     for name, meta in sorted({**build.REGISTRY, **build.SURFACES}.items()):
-        if meta["role"] in {"driver", "orm"}:
+        if meta["role"] in NO_WHITE_MARK:
             continue
         if meta["role"] in SCALES or keyline_color(build.COLORS[meta["language"]]):
             names.append(name)
@@ -209,11 +211,15 @@ def main(out: Path) -> int:
     current = sorted((ROOT / "dist/icons").glob("*.svg")) + [ROOT / "dist/organization/mark.svg"]
     sheet(current, SIZES, 1, out / "sizes.png")
     sheet(current, (16, 24), ZOOM, out / "pixels.png")
+    targets = proposal_targets()
+    if not targets:
+        print("No icon with a white mark needs an adjustment, so proposal-before-after.png is not written.")
+        return 0
     with tempfile.TemporaryDirectory() as temporary:
         before, after = Path(temporary, "before"), Path(temporary, "after")
         before.mkdir()
         after.mkdir()
-        for name in proposal_targets():
+        for name in targets:
             (before / f"{name}.svg").write_text((ROOT / "dist/icons" / f"{name}.svg").read_text(encoding="utf-8"), encoding="utf-8")
             (after / f"{name}.svg").write_text(proposed_icon(name), encoding="utf-8")
         before_after(before, after, out / "proposal-before-after.png")

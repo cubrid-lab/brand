@@ -4,6 +4,7 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +40,20 @@ class PythonIconTests(unittest.TestCase):
                 self.assertEqual(body(promoted), body(shared))
                 for ink in (*RETIRED_INKS, "-outside"):  # No dark marks, keyline or keyline clip.
                     self.assertNotIn(ink, promoted)
+
+    def test_a_mark_color_is_refused_for_roles_with_cut_out_details(self):
+        dark_ink = RETIRED_INKS[0]
+        treatment = {"mark": dark_ink, "keyline": None, "keyline_width": 0}
+        with patch.dict(TREATMENTS, {COLORS["python"]: treatment}):
+            for role in ("driver", "orm", "mcp", "cookbook", "operator"):
+                with self.subTest(role=role), self.assertRaisesRegex(ValueError, f"mark color to {role}: .* cut out"):
+                    render_icon(role, COLORS["python"], "sample")
+            for role in ("benchmark", "showcase", "docs", "community"):
+                with self.subTest(role=role):
+                    *cube, mark = body(render_icon(role, COLORS["python"], "sample"))
+                    self.assertIn(dark_ink, mark)
+                    self.assertNotIn("#fff", mark)
+                    self.assertNotIn(dark_ink, "".join(cube))
 
 
 if __name__ == "__main__":

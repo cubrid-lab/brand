@@ -19,6 +19,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from types import ModuleType
+
     from PIL import Image
 
 SIZES = (16, 24, 32, 48, 64, 128)
@@ -28,13 +30,27 @@ LABEL_WIDTH = 210
 HEADER = 28
 
 
-def rasterize(svg: Path, size: int) -> Image.Image:
-    from PIL import Image
+def pillow() -> tuple[ModuleType, ModuleType]:
+    """Pillow's ``Image`` and ``ImageDraw``, imported only when a sheet is drawn."""
+    try:
+        from PIL import Image, ImageDraw
+    except ModuleNotFoundError:
+        sys.exit("error: Pillow is not installed; the preview scripts need it to draw (python -m pip install pillow)")
+    return Image, ImageDraw
 
-    png = subprocess.run(
-        ["rsvg-convert", "-w", str(size), "-h", str(size), str(svg)], check=True, capture_output=True
-    ).stdout
-    return Image.open(io.BytesIO(png)).convert("RGBA")
+
+def convert(svg: Path, *size: str) -> Image.Image:
+    """Rasterize ``svg`` with ``rsvg-convert`` and the given size options."""
+    image, _ = pillow()
+    try:
+        png = subprocess.run(["rsvg-convert", *size, str(svg)], check=True, capture_output=True).stdout
+    except FileNotFoundError:
+        sys.exit("error: rsvg-convert was not found; install librsvg, which provides it, to render the previews")
+    return image.open(io.BytesIO(png)).convert("RGBA")
+
+
+def rasterize(svg: Path, size: int) -> Image.Image:
+    return convert(svg, "-w", str(size), "-h", str(size))
 
 
 def icon_names(before: Path, after: Path) -> list[str]:
@@ -50,7 +66,7 @@ def main(before: Path, after: Path, out: Path) -> int:
     if not names:
         print(f"No SVG icons found in {before} or {after}", file=sys.stderr)
         return 1
-    from PIL import Image, ImageDraw
+    Image, ImageDraw = pillow()
 
     strip = sum(SIZES) + GAP * (len(SIZES) + 1)
     groups = [(label, folder, bg_name, bg) for label, folder in (("before", before), ("after", after)) for bg_name, bg in BACKGROUNDS]

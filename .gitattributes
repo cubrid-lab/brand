@@ -1,0 +1,2 @@
+# Tests compare SVG files byte for byte, so Git must not convert their line endings on Windows.
+*.svg text eol=lf

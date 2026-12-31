@@ -8,6 +8,17 @@ from pathlib import Path
 from xml.etree import ElementTree
 from xml.sax.saxutils import escape
 
+
+def _registry_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Reject duplicate keys before the JSON decoder discards earlier entries."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate registry key {key!r} in registry/repositories.json")
+        result[key] = value
+    return result
+
+
 ROOT = Path(__file__).resolve().parents[1]
 GEOMETRY = json.loads((ROOT / "tokens/geometry.json").read_text(encoding="utf-8"))
 COLOR_TOKENS = json.loads((ROOT / "tokens/colors.json").read_text(encoding="utf-8"))
@@ -15,7 +26,10 @@ COLORS = COLOR_TOKENS["languages"]
 # Contrast treatments for light language tokens, keyed by the token color (issue #38).
 TREATMENTS = {COLORS[language]: spec for language, spec in COLOR_TOKENS.get("treatments", {}).items()}
 ORGANIZATION = json.loads((ROOT / "tokens/organization.json").read_text(encoding="utf-8"))
-REGISTRY_DATA = json.loads((ROOT / "registry/repositories.json").read_text(encoding="utf-8"))
+REGISTRY_DATA = json.loads(
+    (ROOT / "registry/repositories.json").read_text(encoding="utf-8"),
+    object_pairs_hook=_registry_object,
+)
 REGISTRY = REGISTRY_DATA["repositories"]
 SURFACES = REGISTRY_DATA["surfaces"]
 OUT = ROOT / "dist/icons"
@@ -23,6 +37,7 @@ STUDY_OUT = ROOT / "studies/icons"
 ROLES = ("driver", "orm", "mcp", "cookbook", "benchmark", "operator", "showcase", "docs", "community")
 COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 KEY_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+ENTRY_FIELDS = ("role", "language", "status")
 
 
 def number(value: float) -> str:
@@ -232,16 +247,18 @@ def light_treatment(
     Used for light language tokens (issue #38); ``None`` leaves that part unchanged.
     ``open_seams`` draws the keyline along each face's outer edges only, so the
     seams stay open like the organization emblem (issue #50). No token uses a
-    treatment since issue #54, and this code was not adapted to the cut-out marks
-    of issues #57 to #59.
+    treatment since issue #54. A ``mark`` color is refused for the roles whose
+    details are holes since issues #57 to #59, because there is nothing to recolor.
     """
     if any(value is not None and not COLOR_RE.fullmatch(value) for value in (mark, keyline)):
         raise ValueError("invalid treatment color")
     layered = role in {"driver", "orm"}
     grooved_cube = layered and 'data-layer-grooves=' in shape
-    if mark is not None and (not layered or grooved_cube):
+    if mark is not None:
+        if layered or role in KNOCKOUT_ROLES:
+            raise ValueError(f"cannot apply a mark color to {role}: its details are cut out of the cube, not painted")
         # Recolor only the visible role mark, never the cube or its face shades.
-        split = shape.rindex('  <g data-layer-grooves=') if grooved_cube else shape.rindex("<g clip-path")
+        split = shape.rindex("<g clip-path")
         shape = shape[:split] + shape[split:].replace('"#fff"', f'"{mark}"')
     if keyline is None:
         return shape
@@ -423,6 +440,11 @@ def outputs() -> dict[Path, str]:
         raise ValueError("repository and surface names must be distinct")
     expected = {ROOT / "src" / f"{role}.svg": render_icon(role, "currentColor", role) for role in ROLES}
     for name, meta in sorted({**REGISTRY, **SURFACES}.items()):
+        for field in ENTRY_FIELDS:
+            if field not in meta:
+                raise ValueError(f"missing {field} for {name}")
+        if meta["role"] not in ROLES:
+            raise ValueError(f"unknown role {meta['role']!r} for {name}")
         if meta["language"] not in COLORS:
             raise ValueError(f"unknown language token for {name}")
         if meta["status"] not in {"approved", "pending-symbol"}:
@@ -472,7 +494,7 @@ def main() -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
     unmanaged = []
-    for directory in (OUT, STUDY_OUT, ROOT / "dist/organization", ROOT / "studies/organization"):
+    for directory in (ROOT / "src", OUT, STUDY_OUT, ROOT / "dist/organization", ROOT / "studies/organization"):
         for path in sorted(directory.glob("*.svg")):
             if path in expected:
                 continue
@@ -482,8 +504,8 @@ def main() -> int:
                 unmanaged.append(path)
     for path in unmanaged:
         print(
-            f"error: unmanaged SVG {path.relative_to(ROOT).as_posix()} is not generated from "
-            "registry/ or tokens/; it was left in place. Remove it or move it out of the output directories.",
+            f"error: unmanaged SVG {path.relative_to(ROOT).as_posix()} is not an output of "
+            "this script; it was left in place. Remove it or move it out of the output directories.",
             file=sys.stderr,
         )
     return 1 if unmanaged else 0
