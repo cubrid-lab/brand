@@ -7,7 +7,17 @@ background, so seams and small-size legibility can be inspected by eye::
     python scripts/render_previews.py BEFORE_DIR AFTER_DIR OUT.png
 
 ``BEFORE_DIR`` and ``AFTER_DIR`` hold copies of ``dist/icons/*.svg`` and
-``studies/icons/*.svg`` from the two revisions being compared.
+``studies/icons/*.svg`` from the two revisions being compared. Use ``git
+archive`` to copy them into folders outside the repository so your working tree
+stays clean; a complete example from two revisions to the finished PNG::
+
+    mkdir -p /tmp/before /tmp/after
+    git archive HEAD~1 dist/icons | tar -x -C /tmp/before
+    git archive HEAD dist/icons | tar -x -C /tmp/after
+    python scripts/render_previews.py /tmp/before/dist/icons /tmp/after/dist/icons /tmp/before-after.png
+
+Only extract ``studies/icons`` alongside ``dist/icons`` when a revision has
+icons that are not approved yet; for approved icons ``dist/icons`` is enough.
 """
 from __future__ import annotations
 
