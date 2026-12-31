@@ -422,5 +422,71 @@ class BrandTests(unittest.TestCase):
         )
 
 
+class OrganizationInputCheckTests(unittest.TestCase):
+    def test_candidate_name_checks(self):
+        for name in ("no-such-candidate", "Bad_Name", "monochrome_cube"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "invalid organization candidate"):
+                build.render_organization_candidate(name)
+
+    def test_candidate_status_must_remain_study_only(self):
+        candidates = {
+            **ORGANIZATION["candidates"],
+            "monochrome-cube": {**ORGANIZATION["candidates"]["monochrome-cube"], "status": "approved"},
+        }
+        with patch.dict(ORGANIZATION, {"candidates": candidates}), self.assertRaisesRegex(
+            ValueError, "organization candidates must remain study-only"
+        ):
+            build.render_organization_candidate("monochrome-cube")
+
+    def test_candidate_inset_scale_checks(self):
+        for scale in (0.2, 0.85, 0.0, 1.0):
+            candidates = {
+                **ORGANIZATION["candidates"],
+                "hex-frame": {**ORGANIZATION["candidates"]["hex-frame"], "inset_scale": scale},
+            }
+            with (
+                self.subTest(scale=scale),
+                patch.dict(ORGANIZATION, {"candidates": candidates}),
+                self.assertRaisesRegex(ValueError, "invalid candidate inset scale"),
+            ):
+                build.render_organization_candidate("hex-frame")
+        self.assertIn("<svg", build.render_organization_candidate("hex-frame"))
+
+    def test_lockup_variant_checks(self):
+        for variant in ("no-such-variant", "BAD", "light-right"):
+            with self.subTest(variant=variant), self.assertRaisesRegex(ValueError, "invalid lockup variant"):
+                build.render_organization_lockup("horizontal", variant)
+
+    def test_lockup_layout_checks(self):
+        with self.assertRaisesRegex(ValueError, "invalid lockup layout"):
+            build.render_organization_lockup("diagonal", "light")
+        for layout in ("horizontal", "stacked"):
+            with self.subTest(layout=layout):
+                self.assertIn("<svg", build.render_organization_lockup(layout, "light"))
+
+    def test_lockup_text_color_checks(self):
+        for part in ("title", "tagline"):
+            variants = {
+                name: {**colors, part: "not-a-color"} if name == "light" else colors
+                for name, colors in ORGANIZATION["wordmarks"]["variants"].items()
+            }
+            wordmarks = {**ORGANIZATION["wordmarks"], "variants": variants}
+            with (
+                self.subTest(part=part),
+                patch.dict(ORGANIZATION, {"wordmarks": wordmarks}),
+                self.assertRaisesRegex(ValueError, "invalid lockup text color"),
+            ):
+                build.render_organization_lockup("horizontal", "light")
+
+    def test_lockup_escapes_ampersand_in_tagline(self):
+        wordmarks = {**ORGANIZATION["wordmarks"], "tagline": "CUBRID & Co <labs>"}
+        with patch.dict(ORGANIZATION, {"wordmarks": wordmarks}):
+            for layout in ("horizontal", "stacked"):
+                with self.subTest(layout=layout):
+                    svg = ElementTree.fromstring(build.render_organization_lockup(layout, "light"))
+                    texts = [t.text for t in svg.iter(SVG + "text")]
+                    self.assertEqual(texts[1], "CUBRID & Co <labs>")
+
+
 if __name__ == "__main__":
     unittest.main()
