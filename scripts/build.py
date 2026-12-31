@@ -8,6 +8,17 @@ from pathlib import Path
 from xml.etree import ElementTree
 from xml.sax.saxutils import escape
 
+
+def _registry_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Reject duplicate keys before the JSON decoder discards earlier entries."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate registry key {key!r} in registry/repositories.json")
+        result[key] = value
+    return result
+
+
 ROOT = Path(__file__).resolve().parents[1]
 GEOMETRY = json.loads((ROOT / "tokens/geometry.json").read_text(encoding="utf-8"))
 COLOR_TOKENS = json.loads((ROOT / "tokens/colors.json").read_text(encoding="utf-8"))
@@ -15,7 +26,10 @@ COLORS = COLOR_TOKENS["languages"]
 # Contrast treatments for light language tokens, keyed by the token color (issue #38).
 TREATMENTS = {COLORS[language]: spec for language, spec in COLOR_TOKENS.get("treatments", {}).items()}
 ORGANIZATION = json.loads((ROOT / "tokens/organization.json").read_text(encoding="utf-8"))
-REGISTRY_DATA = json.loads((ROOT / "registry/repositories.json").read_text(encoding="utf-8"))
+REGISTRY_DATA = json.loads(
+    (ROOT / "registry/repositories.json").read_text(encoding="utf-8"),
+    object_pairs_hook=_registry_object,
+)
 REGISTRY = REGISTRY_DATA["repositories"]
 SURFACES = REGISTRY_DATA["surfaces"]
 OUT = ROOT / "dist/icons"
