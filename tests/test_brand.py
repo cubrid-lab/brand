@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import io
 import math
+import shutil
 import subprocess
 import sys
 import unittest
@@ -305,6 +306,26 @@ class BrandTests(unittest.TestCase):
         for name, digest in expected.items():
             with self.subTest(name=name):
                 self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest)
+
+    def test_duplicate_registry_keys_fail_before_writing_icons(self):
+        cases = {
+            "pycubrid": '{"pycubrid": {}, "pycubrid": {"role": "mcp", "language": "go", "status": "approved"}}',
+            "role": '{"pycubrid": {"role": "driver", "role": "mcp", "language": "go", "status": "approved"}}',
+        }
+        for key, entries in cases.items():
+            with self.subTest(key=key), TemporaryDirectory() as folder:
+                root = Path(folder)
+                shutil.copytree(ROOT / "tokens", root / "tokens")
+                (root / "scripts").mkdir()
+                script = shutil.copy(build.__file__, root / "scripts")
+                (root / "registry").mkdir()
+                (root / "registry/repositories.json").write_text(
+                    '{"repositories": ' + entries + ', "surfaces": {}}', encoding="utf-8"
+                )
+                result = subprocess.run([sys.executable, script], cwd=root, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"duplicate registry key {key!r}", result.stderr)
+                self.assertEqual(list(root.rglob("*.svg")), [])
 
     def test_color_tokens_and_mappings(self):
         self.assertEqual(COLORS["python"], "#FFD43B")
