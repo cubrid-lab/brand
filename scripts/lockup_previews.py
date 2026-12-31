@@ -12,26 +12,25 @@ rendering depends on the fonts installed where it runs.
 """
 from __future__ import annotations
 
-import io
-import subprocess
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from PIL import Image, ImageDraw
+if TYPE_CHECKING:
+    from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts import build
 from scripts.legibility_study import contrast, rgb
-from scripts.render_previews import GAP, HEADER, LABEL_WIDTH
+from scripts.render_previews import GAP, HEADER, LABEL_WIDTH, convert, pillow
 
 # Actual display widths in CSS pixels; the view box width is 1x.
 WIDTHS = {"horizontal": (150, 240, 300), "stacked": (100, 120, 200)}
 
 
 def rasterize(svg: Path, width: int) -> Image.Image:
-    png = subprocess.run(["rsvg-convert", "-w", str(width), str(svg)], check=True, capture_output=True).stdout
-    return Image.open(io.BytesIO(png)).convert("RGBA")
+    return convert(svg, "-w", str(width))
 
 
 def lockups() -> list[tuple[str, str, Path]]:
@@ -57,6 +56,7 @@ def contrast_table() -> str:
 
 
 def main(out: Path) -> int:
+    Image, ImageDraw = pillow()
     variants = build.ORGANIZATION["wordmarks"]["variants"]
     backgrounds = [(name, rgb(v["background"])) for name, v in variants.items()]
     rows = lockups()
