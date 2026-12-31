@@ -26,12 +26,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts import build
-from scripts.render_previews import BACKGROUNDS, main as before_after, rasterize
+from scripts.render_previews import BACKGROUNDS, main as before_after, pillow, rasterize
 
 SIZES = (16, 24, 32, 48, 64)
 ZOOM = 6
@@ -135,6 +133,7 @@ def contrast_table() -> str:
 
 
 def sheet(svgs: list[Path], sizes: tuple[int, ...], zoom: int, out: Path) -> None:
+    Image, ImageDraw = pillow()
     strip = sum(size * zoom for size in sizes) + GAP * (len(sizes) + 1)
     width = LABEL_WIDTH + strip * len(BACKGROUNDS)
     row = max(sizes) * zoom + 2 * GAP
