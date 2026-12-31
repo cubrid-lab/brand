@@ -42,6 +42,10 @@ def icon_names(before: Path, after: Path) -> list[str]:
 
 
 def main(before: Path, after: Path, out: Path) -> int:
+    for folder in (before, after):
+        if not folder.is_dir():
+            print(f"Input directory does not exist or is not a directory: {folder}", file=sys.stderr)
+            return 1
     names = icon_names(before, after)
     if not names:
         print(f"No SVG icons found in {before} or {after}", file=sys.stderr)

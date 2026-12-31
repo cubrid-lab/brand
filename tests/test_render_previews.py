@@ -50,3 +50,32 @@ class PreviewTests(unittest.TestCase):
             y = previews.HEADER + row - previews.GAP - 1
             self.assertEqual(sheet.getpixel((x, y)), (255, 255, 255))
             self.assertEqual(sheet.getpixel((x, y + row)), (255, 0, 0))
+
+    def test_missing_or_file_input_directory_fails_without_modifying_output(self):
+        (self.before / "a.svg").touch()
+        missing = self.before.parent / "missing"
+        regular_file = self.before.parent / "not_a_dir.svg"
+        regular_file.write_text("<svg/>", encoding="utf-8")
+
+        self.output.write_bytes(b"existing-content")
+
+        for before_arg, after_arg, bad in [
+            (self.before, missing, missing),
+            (missing, self.before, missing),
+            (self.before, regular_file, regular_file),
+            (regular_file, self.before, regular_file),
+        ]:
+            err = io.StringIO()
+            with redirect_stderr(err):
+                rc = previews.main(before_arg, after_arg, self.output)
+            self.assertNotEqual(rc, 0)
+            self.assertIn(str(bad), err.getvalue())
+            self.assertEqual(self.output.read_bytes(), b"existing-content")
+
+        new_output = self.before.parent / "should_not_exist.png"
+        err = io.StringIO()
+        with redirect_stderr(err):
+            rc = previews.main(self.before, missing, new_output)
+        self.assertNotEqual(rc, 0)
+        self.assertIn(str(missing), err.getvalue())
+        self.assertFalse(new_output.exists())
