@@ -246,16 +246,18 @@ def light_treatment(
     Used for light language tokens (issue #38); ``None`` leaves that part unchanged.
     ``open_seams`` draws the keyline along each face's outer edges only, so the
     seams stay open like the organization emblem (issue #50). No token uses a
-    treatment since issue #54, and this code was not adapted to the cut-out marks
-    of issues #57 to #59.
+    treatment since issue #54. A ``mark`` color is refused for the roles whose
+    details are holes since issues #57 to #59, because there is nothing to recolor.
     """
     if any(value is not None and not COLOR_RE.fullmatch(value) for value in (mark, keyline)):
         raise ValueError("invalid treatment color")
     layered = role in {"driver", "orm"}
     grooved_cube = layered and 'data-layer-grooves=' in shape
-    if mark is not None and (not layered or grooved_cube):
+    if mark is not None:
+        if layered or role in KNOCKOUT_ROLES:
+            raise ValueError(f"cannot apply a mark color to {role}: its details are cut out of the cube, not painted")
         # Recolor only the visible role mark, never the cube or its face shades.
-        split = shape.rindex('  <g data-layer-grooves=') if grooved_cube else shape.rindex("<g clip-path")
+        split = shape.rindex("<g clip-path")
         shape = shape[:split] + shape[split:].replace('"#fff"', f'"{mark}"')
     if keyline is None:
         return shape
