@@ -486,7 +486,7 @@ def main() -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
     unmanaged = []
-    for directory in (OUT, STUDY_OUT, ROOT / "dist/organization", ROOT / "studies/organization"):
+    for directory in (ROOT / "src", OUT, STUDY_OUT, ROOT / "dist/organization", ROOT / "studies/organization"):
         for path in sorted(directory.glob("*.svg")):
             if path in expected:
                 continue
@@ -496,8 +496,8 @@ def main() -> int:
                 unmanaged.append(path)
     for path in unmanaged:
         print(
-            f"error: unmanaged SVG {path.relative_to(ROOT).as_posix()} is not generated from "
-            "registry/ or tokens/; it was left in place. Remove it or move it out of the output directories.",
+            f"error: unmanaged SVG {path.relative_to(ROOT).as_posix()} is not an output of "
+            "this script; it was left in place. Remove it or move it out of the output directories.",
             file=sys.stderr,
         )
     return 1 if unmanaged else 0
