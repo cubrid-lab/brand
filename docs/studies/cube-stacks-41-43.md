@@ -1,5 +1,7 @@
 # Driver and ORM — one cube, two layer directions
 
+**Since then:** this page describes the October 2026 proposal (issues #41 and #43). Later changes made the gaps real alpha transparency and retired the Python Yellow treatment; see the current description in [Restored cube layers](../GEOMETRY.md#restored-cube-layers-with-transparent-gaps-issues-41-43-and-57). The images below are always the current `dist/icons/` files, so they show the current artwork rather than the proposal.
+
 Maintainer design direction: 2026-10-25. Issues [#41](https://github.com/cubrid-lab/brand/issues/41) and [#43](https://github.com/cubrid-lab/brand/issues/43).
 
 **The cube stays.** Both roles now share the three-face, 24×24 isometric cube already used by MCP and the organization emblem. Each has two equally spaced interior grooves defining three parts. The sole role difference is the axis: top-to-bottom for Driver, side-to-side for ORM.
@@ -21,8 +23,8 @@ Compare the earlier [Driver icon](https://github.com/cubrid-lab/brand/blob/8aa81
 
 - The outer silhouette is a genuine cube in both roles.
 - Groove fractions are identical (one third and two thirds), so the layer weight is consistent.
-- Each groove terminates inside its face to avoid breaking the white/transparent seam and the cube's perimeter.
-- Python retains its yellow token and dark-groove/ochre-outline treatment.
+- Each groove terminates inside its face to avoid breaking the white/transparent seam and the cube's perimeter. **Replaced:** since issue #57 the gaps run all the way out to the face boundary and are real alpha transparency, not white strokes.
+- Python retains its yellow token and dark-groove/ochre-outline treatment. **Replaced:** issue #54 retired this treatment on 2026-10-27; Python Yellow now draws white marks on a bare cube like every other language.
 - At 16/24/32/48/64/128 px, review the SVGs on **white and dark** backgrounds. Automated 3:1 contrast checks are guides for the non-text symbol, not a claim of WCAG logo conformance; Go and Rust white marks need particular attention.
 
 This page is for visual review of a PR. It does not independently certify that the final design has been approved.
