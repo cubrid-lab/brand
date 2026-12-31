@@ -369,13 +369,11 @@ class BrandTests(unittest.TestCase):
         driver_svg = ElementTree.fromstring(generated[ROOT / "src/driver.svg"])
         orm_svg = ElementTree.fromstring(generated[ROOT / "src/orm.svg"])
         driver_paths = {p.attrib["d"] for p in driver_svg.findall(".//" + SVG + "path")}
-        role_grooves = {
-            node.attrib["d"]
-            for svg in (driver_svg, orm_svg)
-            for group in svg.iter(SVG + "g")
-            if group.get("data-layer-grooves") is not None
-            for node in group.findall(SVG + "path")
-        }
+        # The layer gaps are cut out of the cube by the paths inside each icon's <mask>.
+        role_cuts = {}
+        for role, svg in (("driver", driver_svg), ("orm", orm_svg)):
+            role_cuts[role] = {node.attrib["d"] for mask in svg.iter(SVG + "mask") for node in mask.iter(SVG + "path")}
+            self.assertTrue(role_cuts[role], f"no layer gaps found in the {role} icon")
         candidate_signatures = set()
         for path in (
             ROOT / "dist/organization/mark.svg",
@@ -390,8 +388,8 @@ class BrandTests(unittest.TestCase):
                 self.assertIsNone(svg.find(".//" + SVG + "circle"))
                 paths = [p.attrib["d"] for p in svg.findall(".//" + SVG + "path")]
                 # Organization and repository icons intentionally share cube faces,
-                # but the role-specific division grooves belong only to role icons.
-                self.assertFalse(set(paths) & role_grooves)
+                # but the role-specific layer gaps belong only to role icons.
+                self.assertFalse(set(paths) & (role_cuts["driver"] | role_cuts["orm"]))
                 self.assertNotIn("M 12.6 18.1 L 15.7 16.15 L 17.45 16.15", driver_paths & set(paths))
                 fills = tuple(p.attrib["fill"] for p in svg.findall(".//" + SVG + "path"))
                 candidate_signatures.add((tuple(paths), fills))
