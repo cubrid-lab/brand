@@ -37,6 +37,7 @@ STUDY_OUT = ROOT / "studies/icons"
 ROLES = ("driver", "orm", "mcp", "cookbook", "benchmark", "operator", "showcase", "docs", "community")
 COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 KEY_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+ENTRY_FIELDS = ("role", "language", "status")
 
 
 def number(value: float) -> str:
@@ -437,6 +438,11 @@ def outputs() -> dict[Path, str]:
         raise ValueError("repository and surface names must be distinct")
     expected = {ROOT / "src" / f"{role}.svg": render_icon(role, "currentColor", role) for role in ROLES}
     for name, meta in sorted({**REGISTRY, **SURFACES}.items()):
+        for field in ENTRY_FIELDS:
+            if field not in meta:
+                raise ValueError(f"missing {field} for {name}")
+        if meta["role"] not in ROLES:
+            raise ValueError(f"unknown role {meta['role']!r} for {name}")
         if meta["language"] not in COLORS:
             raise ValueError(f"unknown language token for {name}")
         if meta["status"] not in {"approved", "pending-symbol"}:
