@@ -56,7 +56,7 @@ On 2026-10-25 the Python icons switched from Python Blue to Python Yellow `#FFD4
 
 ## Seam review sheet
 
-[`studies/glyph-seams-before-after.png`](studies/glyph-seams-before-after.png) compares every generated repository and surface icon before and after the issue #23 seam backing at 16, 24, 32, 48, 64 and 128 px on light and dark backgrounds. Regenerate it with `python scripts/render_previews.py BEFORE_DIR AFTER_DIR OUT.png` (optional; needs `rsvg-convert` and Pillow, not used by CI).
+[`studies/glyph-seams-before-after.png`](studies/glyph-seams-before-after.png) compares every generated repository and surface icon before and after the issue #23 seam backing at 16, 24, 32, 48, 64 and 128 px on light and dark backgrounds. Run `python scripts/render_previews.py` to print a copyable example that prepares `BEFORE_DIR` and `AFTER_DIR` from two revisions with `git archive` and writes the finished PNG (optional; needs `rsvg-convert` and Pillow, not used by CI).
 
 ## Small-size legibility study
 
