@@ -22,17 +22,8 @@ brand colors.
 Resemblance checks against the Driver and ORM role symbols (`AGENTS.md` rules 1
 and 11):
 
-- **Driver role (`src/driver.svg`)**: Replaces the left and right vertical cube
-  faces with two open horizontal chevron layers (`M 2 10.1 ...` and
-  `M 2 14.3 ...`) under the top rhombus, in a single language color
-  (`currentColor`). All three organization candidates retain the three
-  isometric cube face zones (`top`, `left`, `right`) and never use stacked
-  horizontal chevrons.
-- **ORM role (`src/orm.svg`)**: A single language color with the left face as a
-  front plate and two bent layers (top strip plus right-face strip) beside it,
-  with no full top or right face. All three organization candidates keep the
-  complete top and right faces, use no internal role glyph, and never split a
-  face into lateral layers.
+- **Driver role (`src/driver.svg`)**: A complete three-face isometric cube in a single language color (`currentColor`) with two transparent gaps running out to the face boundary, dividing it into three horizontal layers. All three organization candidates use three colors and have no gaps.
+- **ORM role (`src/orm.svg`)**: The same complete three-face cube in a single language color, with two transparent gaps turned sideways to divide it into three vertical plates. All three organization candidates use three colors and have no gaps.
 
 ## Approval scope
 
