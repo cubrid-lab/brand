@@ -79,6 +79,11 @@ organization, and CUBRID Lab documentation and community sites. As with the
 repository icons in [BRAND_USAGE.md](../BRAND_USAGE.md#repository-icon-use),
 copying the SVG into another repository or package, modifying, recoloring,
 cropping or rasterizing it, and any use outside CUBRID Lab are not permitted.
+The two maintainer decisions recorded in [BRAND_USAGE.md](../BRAND_USAGE.md#inside-cubrid-lab-organization-repositories)
+are the scoped exception for CUBRID Lab's own material: decision 5 allows the
+approved icons, emblem and lockups in the organization's videos, and decision 6
+allows them in its presentation decks with an exact copy of the SVG; neither
+extends to third parties.
 Never place a lockup next to an official CUBRID logo or wordmark, and never use
 a lockup or a role icon as the avatar.
 
