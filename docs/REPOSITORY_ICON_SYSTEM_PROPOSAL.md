@@ -26,7 +26,7 @@ The study describes the system as “a consistent and meaningful icon system for
 | ORMs / Dialects | `sqlalchemy-cubrid` | SQLAlchemy Dialect | Python | ORM / Python |
 | ORMs / Dialects | `gorm-cubrid` | GORM Dialect | Go | ORM / Go |
 | ORMs / Dialects | `drizzle-cubrid` | Drizzle ORM | Rust | ORM / **TypeScript**; study label conflicts |
-| ORMs / Dialects | `sea-orm-cubrid` | SeaORM Dialect | Rust | ORM / Rust |
+| ORMs / Dialects | `sea-orm-cubrid` | SeaORM Dialect | Rust | Historical; retired from the registry on 2027-01-01 |
 | Tools & AI | `cubrid-mcp-server` | Model Context Protocol | Python | MCP / Python |
 | Tools & AI | `cubrid-cookbook-python` | Examples and Guides | Python | Cookbook / Python |
 | Tools & AI | `cubrid-benchmark` | Performance Tools | Rust | Benchmark / **Neutral**; study label conflicts |

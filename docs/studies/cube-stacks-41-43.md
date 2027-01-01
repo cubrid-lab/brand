@@ -13,7 +13,7 @@ The earlier detached Driver/ORM shapes were selected during [#30](role-redesign-
 | Python Yellow | <img src="../../dist/icons/pycubrid.svg" width="110" alt="yellow cube with horizontal divisions"> | <img src="../../dist/icons/sqlalchemy-cubrid.svg" width="110" alt="yellow cube with lateral divisions"> |
 | TypeScript Blue | <img src="../../dist/icons/cubrid-client.svg" width="110" alt="blue cube with horizontal divisions"> | <img src="../../dist/icons/drizzle-cubrid.svg" width="110" alt="blue cube with lateral divisions"> |
 | Go Cyan | <img src="../../dist/icons/cubrid-go.svg" width="110" alt="cyan cube with horizontal divisions"> | <img src="../../dist/icons/gorm-cubrid.svg" width="110" alt="cyan cube with lateral divisions"> |
-| Rust | <img src="../../dist/icons/cubrid-rs.svg" width="110" alt="rust cube with horizontal divisions"> | <img src="../../dist/icons/sea-orm-cubrid.svg" width="110" alt="rust cube with lateral divisions"> |
+| Rust | <img src="../../dist/icons/cubrid-rs.svg" width="110" alt="rust cube with horizontal divisions"> | Retired on 2027-01-01; see the [historical icon snapshot](https://github.com/cubrid-lab/brand/tree/24d5385df7c00492febb8432260c815d13dd4440/dist/icons). |
 
 Compare the earlier [Driver icon](https://github.com/cubrid-lab/brand/blob/8aa81b79f00ae936b03a9546f14f514c5e2554a7/dist/icons/pycubrid.svg) and [ORM icon](https://github.com/cubrid-lab/brand/blob/8aa81b79f00ae936b03a9546f14f514c5e2554a7/dist/icons/sqlalchemy-cubrid.svg) to the new cube-based candidates.
 
