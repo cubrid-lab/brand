@@ -43,7 +43,6 @@ APPROVED = {
     "sqlalchemy-cubrid",
     "drizzle-cubrid",
     "gorm-cubrid",
-    "sea-orm-cubrid",
     "cubrid-mcp-server",
     "cubrid-cookbook-python",
     "cubrid-kubernetes-operator",

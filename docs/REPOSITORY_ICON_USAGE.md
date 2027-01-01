@@ -68,7 +68,6 @@ organization website moved to `3a385be`. Finally on 2026-10-27, after the Driver
 | `cubrid-kubernetes-operator` | Operator | Go | `e55990a6a0b2c3b0d133985951d41e42b62a8588` | [#608](https://github.com/cubrid-lab/cubrid-kubernetes-operator/pull/608) |
 | `drizzle-cubrid` | ORM | TypeScript | `e55990a6a0b2c3b0d133985951d41e42b62a8588` | [#146](https://github.com/cubrid-lab/drizzle-cubrid/pull/146) |
 | `gorm-cubrid` | ORM | Go | `e55990a6a0b2c3b0d133985951d41e42b62a8588` | [#38](https://github.com/cubrid-lab/gorm-cubrid/pull/38) |
-| `sea-orm-cubrid` | ORM | Rust | `e55990a6a0b2c3b0d133985951d41e42b62a8588` | [#21](https://github.com/cubrid-lab/sea-orm-cubrid/pull/21) |
 | `cubrid-benchmark` | Benchmark | Neutral | `e55990a6a0b2c3b0d133985951d41e42b62a8588` | [#70](https://github.com/cubrid-lab/cubrid-benchmark/pull/70) |
 | `showcase` | Showcase | Neutral | `e55990a6a0b2c3b0d133985951d41e42b62a8588` | [#62](https://github.com/cubrid-lab/showcase/pull/62) |
 

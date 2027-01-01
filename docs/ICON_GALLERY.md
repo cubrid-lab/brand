@@ -15,7 +15,6 @@ This page shows the icons the generator writes to `dist/icons/`, which holds onl
 | ORM | `sqlalchemy-cubrid` | Python | <img src="../dist/icons/sqlalchemy-cubrid.svg" width="64" alt="SQLAlchemy ORM icon"> |
 | ORM | `drizzle-cubrid` | TypeScript | <img src="../dist/icons/drizzle-cubrid.svg" width="64" alt="Drizzle ORM icon"> |
 | ORM | `gorm-cubrid` | Go | <img src="../dist/icons/gorm-cubrid.svg" width="64" alt="GORM icon"> |
-| ORM | `sea-orm-cubrid` | Rust | <img src="../dist/icons/sea-orm-cubrid.svg" width="64" alt="SeaORM icon"> |
 | MCP | `cubrid-mcp-server` | Python | <img src="../dist/icons/cubrid-mcp-server.svg" width="64" alt="MCP server icon"> |
 | Cookbook | `cubrid-cookbook-python` | Python | <img src="../dist/icons/cubrid-cookbook-python.svg" width="64" alt="Cookbook icon"> |
 | Benchmark | `cubrid-benchmark` | Neutral | <img src="../dist/icons/cubrid-benchmark.svg" width="64" alt="Benchmark icon"> |
