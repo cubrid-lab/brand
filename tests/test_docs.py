@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 import sys
 import unittest
@@ -46,6 +47,31 @@ class DocumentationConsistencyTests(unittest.TestCase):
                     self.assertIn(name, statuses)
                     expected = "dist" if statuses[name] == "approved" else "studies"
                     self.assertEqual(directory, expected)
+
+    def test_docs_tables_match_registry_role_and_language(self):
+        registry = json.loads(
+            (ROOT / "registry" / "repositories.json").read_text(encoding="utf-8")
+        )["repositories"]
+        tables = [
+            (ROOT / "docs" / "ICON_GALLERY.md", "| Role | Repository | Language token |", 0, 1, 2),
+            (ROOT / "docs" / "REPOSITORY_ICON_USAGE.md", "| Repository | Role | Language |", 1, 0, 2),
+        ]
+        for path, header, role_col, repo_col, lang_col in tables:
+            lines = prose(path).splitlines()
+            start = next(i for i, line in enumerate(lines) if line.strip().startswith(header))
+            rows: dict[str, tuple[str, str]] = {}
+            for line in lines[start + 2 :]:
+                if not line.strip().startswith("|"):
+                    break
+                cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
+                if len(cells) > max(role_col, repo_col, lang_col):
+                    rows[cells[repo_col]] = (cells[role_col], cells[lang_col])
+            for repo, meta in registry.items():
+                with self.subTest(file=str(path.relative_to(ROOT)), repository=repo):
+                    self.assertIn(repo, rows, f"{path}: missing repository {repo}")
+                    role, language = rows[repo]
+                    self.assertEqual(role.lower(), meta["role"].lower(), f"{path}: {repo} role")
+                    self.assertEqual(language.lower(), meta["language"].lower(), f"{path}: {repo} language")
 
     def test_gallery_shows_every_approved_icon(self):
         gallery = (ROOT / "docs" / "ICON_GALLERY.md").read_text(encoding="utf-8")
