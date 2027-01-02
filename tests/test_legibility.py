@@ -27,11 +27,13 @@ from scripts.build import COLORS, GLYPHS, REGISTRY, SURFACES, TREATMENTS, cube_p
 SVG = "{http://www.w3.org/2000/svg}"
 WHITE = (255, 255, 255)
 THRESHOLD = 3.0
-# Go's existing low contrast and Rust's reintroduced white cube grooves are
+# Go's existing low contrast and Rust's cyan faces with white marks are
 # recorded as visual review limitations (issues #21, #41 and #43). Python Yellow
 # draws the same white marks as every other language since issue #54.
+# The check measures contrast on a white page, so transparent cutouts are not
+# scored as white marks; see docs/studies/small-size-legibility.md.
 BELOW_THREE_TO_ONE = {"go", "rust", "python"}
-# Driver/ORM now use white grooves too.
+# Driver/ORM grooves are transparent cutouts now, not white strokes.
 UNMARKED_ROLES: set[str] = set()
 MIN_WHITE_UNITS = 1.0
 
