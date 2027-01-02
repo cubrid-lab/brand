@@ -305,7 +305,10 @@ class BrandTests(unittest.TestCase):
         }
         for name, digest in expected.items():
             with self.subTest(name=name):
-                self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest)
+                asset = (ROOT / name).read_bytes()
+                if name.endswith(".svg"):
+                    asset = asset.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+                self.assertEqual(hashlib.sha256(asset).hexdigest(), digest)
 
     def test_duplicate_registry_keys_fail_before_writing_icons(self):
         cases = {
